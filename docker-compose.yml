@@ -1,0 +1,12 @@
+services:
+  medcart:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: "replace-with-a-long-random-secret"
+      DATABASE_URL: "sqlite:////app/instance/medcart.db"
+    volumes:
+      - medcart_data:/app/instance
+volumes:
+  medcart_data:

@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="{{ url_for('admin_dashboard') }}"><span>✚</span><b>MedCart</b><small>ADMIN CONSOLE</small></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <a class="side-link active" href="{{ url_for('admin_dashboard') }}"><span>▦</span> Overview</a>
+    <a class="side-link" href="#inventory"><span>▣</span> Inventory</a>
+    <a class="side-link" href="{{ url_for('admin_customers') }}"><span>♙</span> Customers</a>
+    <a class="side-link" href="#orders"><span>▤</span> Orders <i>{{ pending_count }}</i></a>
+    <a class="side-link" href="{{ url_for('admin_reports') }}"><span>▥</span> Reports</a>
+    <div class="sidebar-label">ACCOUNT</div>
+    <a class="side-link" href="{{ url_for('index') }}"><span>⌂</span> View storefront</a>
+    <form method="post" action="{{ url_for('logout') }}"><button class="side-link side-logout"><span>↪</span> Sign out</button></form>
+    <div class="sidebar-foot"><div class="avatar">A</div><div><b>{{ current_user.name }}</b><small>Administrator</small></div></div>
+  </aside>
+  <section class="admin-main">
+    <header class="admin-topbar"><div><span class="eyebrow">STORE MANAGEMENT</span><h1>Overview</h1></div><div class="admin-top-actions"><a class="button outline" href="{{ url_for('index') }}">View store ↗</a><a class="button primary" href="{{ url_for('medicine_form') }}">＋ Quick add</a></div></header>
+    <div class="admin-welcome"><div><h2>Good to see you, {{ current_user.name.split(' ')[0] }}.</h2><p>Here’s what’s happening with your MedCart store.</p></div><span class="date-chip">● LIVE STORE OVERVIEW</span></div>
+    <div class="admin-stats">
+      <article class="metric-card"><div class="metric-top"><span>Orders today</span><span class="metric-icon green">▤</span></div><strong>{{ todays_orders }}</strong><small class="metric-note">Orders created today</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Pending orders</span><span class="metric-icon amber">◷</span></div><strong>{{ pending_count }}</strong><small class="metric-note">Placed or processing</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Delivered orders</span><span class="metric-icon blue">✓</span></div><strong>{{ delivered_count }}</strong><small class="metric-note">Successfully delivered</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Cancelled orders</span><span class="metric-icon rose">↶</span></div><strong>{{ cancelled_count }}</strong><small class="metric-note">Cancelled orders</small></article>
+    </div>
+    <div class="admin-content-grid">
+      <article class="admin-panel sales-panel"><div class="panel-heading"><div><span class="eyebrow">PERFORMANCE</span><h3>Sales overview</h3></div><span class="panel-tag">This year</span></div>
+        {% set max_sale = monthly_sales|max if monthly_sales and monthly_sales|max > 0 else 1 %}
+        <div class="sales-chart">{% for value in monthly_sales %}<div class="bar-column"><div class="bar-value" style="height: {{ (value / max_sale * 100)|int if value else 3 }}%"></div><small>{{ ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][loop.index0] }}</small></div>{% endfor %}</div>
+        <div class="chart-foot"><span>Recorded order value (excluding cancelled orders)</span><b>₹{{ "%.2f"|format(monthly_sales|sum) }}</b></div>
+      </article>
+      <article class="admin-panel stock-panel"><div class="panel-heading"><div><span class="eyebrow">CATALOGUE HEALTH</span><h3>Inventory snapshot</h3></div><a href="#inventory">Manage ↗</a></div>
+        <div class="stock-total"><strong>{{ total_stock }}</strong><span>total units in stock</span></div>
+        <div class="stock-row"><span><i class="dot dot-green"></i>Active products</span><b>{{ active_count }}</b></div>
+        <div class="stock-row"><span><i class="dot dot-gray"></i>Hidden products</span><b>{{ inactive_count }}</b></div>
+        <div class="stock-row"><span><i class="dot dot-red"></i>Active products out of stock</span><b>{{ out_of_stock }}</b></div>
+        <a class="button soft full" href="#inventory">Open inventory</a>
+      </article>
+    </div>
+    <article class="admin-panel table-panel" id="orders"><div class="panel-heading"><div><span class="eyebrow">LATEST ACTIVITY</span><h3>Recent orders</h3></div><a href="{{ url_for('admin_reports') }}">View reports ↗</a></div>
+      <div class="table-wrap admin-table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody>
+      {% for o in orders %}<tr><td><b>#{{ o.id }}</b></td><td>{{ o.customer.name }}</td><td>{{ o.created_at.strftime('%d %b %Y') }}</td><td><b>₹{{ "%.2f"|format(o.total) }}</b></td><td><span class="admin-status status-{{ o.status|lower }}">{{ o.status }}</span></td><td><form class="inline-form" method="post" action="{{ url_for('update_order_status',order_id=o.id) }}"><select name="status">{% for s in ["Placed","Processing","Shipped","Delivered","Cancelled"] %}<option {% if o.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="button dark small">Save</button></form></td></tr>
+      {% else %}<tr><td colspan="6" class="empty-cell">No orders have been placed yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </article>
+    <article class="admin-panel table-panel" id="inventory"><div class="panel-heading"><div><span class="eyebrow">PRODUCT CATALOGUE</span><h3>Inventory management</h3></div><a class="button primary small" href="{{ url_for('medicine_form') }}">＋ Add product</a></div>
+      <div class="table-wrap admin-table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Available stock</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      {% for m in medicines %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.category }}</td><td>₹{{ "%.2f"|format(m.price) }}</td><td>{{ m.stock }} units</td><td><span class="admin-status {{ 'status-active' if m.is_active else 'status-hidden' }}">{{ "Active" if m.is_active else "Hidden" }}</span></td><td class="actions"><a href="{{ url_for('medicine_form',medicine_id=m.id) }}">Edit</a><form method="post" action="{{ url_for('toggle_medicine',medicine_id=m.id) }}"><button class="text-danger">{{ "Hide" if m.is_active else "Activate" }}</button></form></td></tr>{% endfor %}
+      </tbody></table></div>
+    </article>
+    <footer class="admin-footer"><span>MedCart Admin Console</span><span>Educational demo · {{ medicine_count }} products · {{ order_count }} orders</span></footer>
+  </section>
+</div>
+{% endblock %}
