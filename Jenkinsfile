@@ -20,13 +20,13 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-              bat '"C:\\Users\\Jeyetri Sindhu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t medcart:%BUILD_NUMBER% .'
+                bat '.venv\\Scripts\\python.exe -m pytest -q'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t medcart:%BUILD_NUMBER% .'
+                bat '"C:\\Users\\Jeyetri Sindhu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t medcart:%BUILD_NUMBER% .'
             }
         }
     }
