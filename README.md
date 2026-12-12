@@ -1,3 +1,4 @@
+
 # MedCart
 
 A responsive e-commerce style pharmacy storefront built with **Python, Flask, SQLite, HTML, CSS and JavaScript**. This is an educational portfolio project. It is not a licensed pharmacy or production medicine-dispensing system.
