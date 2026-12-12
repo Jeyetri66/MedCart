@@ -1,28 +1,39 @@
+
 pipeline {
     agent any
+
     stages {
         stage('Checkout') {
-            steps { checkout scm }
-        }
-        stage('Python setup') {
             steps {
-                sh 'python3 --version'
-                sh 'python3 -m venv .venv'
-                sh '. .venv/bin/activate && pip install -r requirements.txt'
+                checkout scm
             }
         }
-        stage('Tests') {
+
+        stage('Python Setup') {
             steps {
-                sh '. .venv/bin/activate && pytest -q'
+                bat 'python --version'
+                bat 'python -m venv .venv'
+                bat '.venv\\Scripts\\python.exe -m pip install --upgrade pip'
+                bat '.venv\\Scripts\\python.exe -m pip install -r requirements.txt'
             }
         }
-        stage('Build Docker image') {
+
+        stage('Run Tests') {
             steps {
-                sh 'docker build -t medcart:${BUILD_NUMBER} .'
+                bat '.venv\\Scripts\\python.exe -m pytest -q'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t medcart:%BUILD_NUMBER% .'
             }
         }
     }
+
     post {
-        always { echo 'MedCart CI pipeline finished. Check stage results above.' }
+        always {
+            echo 'MedCart CI pipeline finished. Check stage results above.'
+        }
     }
 }
