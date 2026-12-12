@@ -151,42 +151,7 @@ Order item name and price are copied into the order so historical order details 
 | `/admin/medicines/<id>/edit` | Edit product |
 | `/health` | Health check JSON |
 
-## Interview explanation
+
 
 **Project summary:** “MedCart is a full-stack pharmacy storefront demo. I used Flask to build server-side routes, SQLite with SQLAlchemy to persist users, products and orders, and HTML/CSS/JavaScript for the interface. Customers can browse products, manage a cart and place demo orders. Admin users can manage inventory and update order statuses. I added automated tests and CI pipelines, and containerized the app with Docker.”
 
-**Explain the checkout flow:**
-1. Product IDs and quantities are stored in the user's session cart.
-2. The checkout route requires the user to be signed in.
-3. The server reloads each product and checks stock again.
-4. An order and its order items are created in the database.
-5. Stock is reduced and the transaction is committed.
-6. The cart is cleared and the order detail page is shown.
-
-**Explain security:**
-- Passwords are stored as hashes, not plain text.
-- Admin routes check the signed-in user's role.
-- Checkout checks ownership and stock on the server.
-- Never commit `.env`, production secrets or real customer data.
-
-**Explain DevOps:**
-- GitHub Actions runs tests on push and pull request.
-- Jenkins performs checkout, dependency setup, tests and Docker image build.
-- Docker packages the app and dependencies into a repeatable runtime image.
-
-## Known demo limitations — be honest in interviews
-
-- Checkout is simulated; there is no payment gateway.
-- There is no prescription upload or pharmacist approval workflow.
-- Sample products are not medical recommendations.
-- SQLite is suitable for a local portfolio demo; a production deployment should use managed PostgreSQL, migrations, CSRF protection, rate limiting, secure cookie settings, monitoring, backups and a production WSGI server.
-- The demo seed admin password must be changed before deployment.
-- This project is not a production-ready online pharmacy.
-
-## Suggested next improvements
-
-1. Add Flask-WTF/CSRF protection and database migrations.
-2. Add PostgreSQL for deployment.
-3. Add a real payment provider only in a compliant test environment.
-4. Add prescription review by authorized pharmacy staff if building a regulated pharmacy workflow.
-5. Deploy behind HTTPS using a production WSGI server.
